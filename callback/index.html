@@ -5,12 +5,45 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Replay.video : connexion</title>
 <meta name="robots" content="noindex">
-<style>body{margin:0;font:17px/1.6 system-ui,sans-serif;color:#151515;background:#fff}main{max-width:720px;margin:0 auto;padding:48px 20px}h1{font-family:Georgia,serif;font-size:36px;margin:0 0 12px}</style>
+<meta name="referrer" content="no-referrer">
+<style>body{margin:0;font:17px/1.6 system-ui,sans-serif;color:#151515;background:#fff}main{max-width:720px;margin:0 auto;padding:48px 20px}h1{font-family:Georgia,serif;font-size:36px;margin:0 0 12px}
+#code{display:block;width:100%;font:15px/1.4 ui-monospace,monospace;padding:12px;border:1px solid #bbb;border-radius:6px;word-break:break-all;background:#f6f6f6;min-height:44px}
+button{font:inherit;font-weight:600;margin-top:12px;padding:10px 18px;min-height:44px;border:0;border-radius:6px;background:#151515;color:#fff;cursor:pointer}
+.err{color:#b00020}</style>
 </head>
 <body>
 <main>
-<h1>Connexion terminée</h1>
-<p>Replay.video a bien reçu la réponse de TikTok. Vous pouvez fermer cette page et revenir à l'outil.</p>
+<h1 id="titre">Connexion terminée</h1>
+<div id="ok" hidden>
+<p>Copie le code ci-dessous et colle-le dans la fenêtre de Replay.video qui l'attend. Il n'est valable que quelques minutes.</p>
+<output id="code"></output>
+<button id="copier" type="button">Copier le code</button>
+<p id="msg" aria-live="polite"></p>
+</div>
+<p id="ko" class="err" hidden></p>
+<p id="rien">Replay.video a bien reçu la réponse de TikTok. Vous pouvez fermer cette page et revenir à l'outil.</p>
 </main>
+<script>
+{
+  const q = new URLSearchParams(location.search);
+  const code = q.get('code'), err = q.get('error');
+  if (code) {
+    document.getElementById('rien').hidden = true;
+    document.getElementById('ok').hidden = false;
+    document.getElementById('code').textContent = code;
+    document.getElementById('copier').addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(code); document.getElementById('msg').textContent = 'Code copié.'; }
+      catch (e) { document.getElementById('msg').textContent = 'Copie impossible : sélectionne le code à la main.'; }
+    });
+    history.replaceState(null, '', location.pathname);
+  } else if (err) {
+    document.getElementById('rien').hidden = true;
+    document.getElementById('titre').textContent = 'Connexion refusée';
+    const ko = document.getElementById('ko');
+    ko.hidden = false;
+    ko.textContent = 'TikTok a renvoyé : ' + err + ' ' + (q.get('error_description') || '');
+  }
+}
+</script>
 </body>
 </html>
